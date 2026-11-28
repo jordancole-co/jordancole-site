@@ -134,13 +134,21 @@
       }
     }
 
+    .lead-copy {
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease-out 0.32s both;
+    }
+
     .lead-text {
       font-size: 1rem;
       line-height: 1.75;
       color: var(--slate-light);
       font-weight: 300;
-      margin-bottom: 2rem;
-      animation: fadeUp 0.8s ease-out 0.32s both;
+      margin-bottom: 1.15rem;
+    }
+
+    .lead-text:last-child {
+      margin-bottom: 0;
     }
 
     /* CTA + Form */
@@ -320,9 +328,11 @@
       <div class="breathing-dot"></div>
     </div>
 
-    <p class="lead-text">
-      What is actually stopping you from getting what you want? In this video, I will show you. Based on nearly 30 years of research in developmental psychology, the Behavioral X-Ray process walks you through a series of questions that will uncover the hidden beliefs that are keeping you from getting what you want out of life.
-    </p>
+    <div class="lead-copy">
+      <p class="lead-text">What is actually stopping you from getting what you want?</p>
+      <p class="lead-text">In this video, I will show you. Based on nearly 30 years of research in developmental psychology, the Behavioral X-Ray process walks you through a series of questions that will uncover the hidden beliefs that are keeping you from getting what you want out of life.</p>
+      <p class="lead-text">Drop your email below and I’ll send you the video.</p>
+    </div>
 
     <form class="signup-form" id="signupForm" novalidate>
       <input
