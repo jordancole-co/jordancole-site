@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Problem Tree | Jordancole.co</title>
+  <meta name="description" content="Interactive Problem Tree: Beliefs & Execution, Communication, and Conversion.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --parchment: #fdfbf7;
+      --parchment-dark: #f3ede3;
+      --parchment-border: #e5dccf;
+      --slate: #2c2c2c;
+      --slate-light: #5a5a5a;
+      --amber: #c48a3a;
+      --amber-hover: #a8732e;
+      --amber-soft: #d9b87a;
+      --warm-gray: #a39e95;
+
+      /* Tree state tokens harmonized with parchment & amber */
+      --dying-bark: #8b735b;
+      --dying-bg: #f4ece3;
+      --dying-border: #cbb9a4;
+      --dying-text: #69523d;
+      --dying-accent: #a65d43;
+
+      --thriving-bark: #566e4f;
+      --thriving-bg: #edf5ef;
+      --thriving-border: #78a883;
+      --thriving-text: #254d32;
+      --thriving-accent: #3d7a50;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--parchment);
+      color: var(--slate);
+      min-height: 100vh;
+      padding: 2.5rem 1.5rem 3.5rem;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain texture */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.75rem;
+      animation: fadeUp 0.7s ease-out 0.05s both;
+    }
+
+    .headline {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2.4rem, 5vw, 3.35rem);
+      line-height: 1.08;
+      font-weight: 400;
+      color: var(--slate);
+      margin-bottom: 0.65rem;
+      animation: fadeUp 0.7s ease-out 0.12s both;
+    }
+
+    .subhead {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--slate-light);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.7s ease-out 0.18s both;
+    }
+
+    /* Breathing dot */
+    .dot-wrapper {
+      margin: 0 auto 1.25rem;
+      width: 8px;
+      animation: fadeUp 0.7s ease-out 0.22s both;
+    }
+
+    .breathing-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--amber);
+      border-radius: 50%;
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.8); opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Status & Controls bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: white;
+      border: 1px solid var(--parchment-border);
+      border-radius: 14px;
+      padding: 0.85rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 20px rgba(44, 44, 44, 0.03);
+      animation: fadeUp 0.7s ease-out 0.25s both;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: all 0.3s ease;
+    }
+
+    .status-pill.is-dying {
+      background: var(--dying-bg);
+      color: var(--dying-text);
+      border: 1px solid var(--dying-border);
+    }
+
+    .status-pill.is-growing {
+      background: #fbf3e4;
+      color: #8a5c1d;
+      border: 1px solid var(--amber-soft);
+    }
+
+    .status-pill.is-thriving {
+      background: var(--thriving-bg);
+      color: var(--thriving-text);
+      border: 1px solid var(--thriving-border);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .counter-text {
+      font-size: 0.82rem;
+      color: var(--slate-light);
+      font-weight: 400;
+    }
+
+    .counter-text strong {
+      color: var(--slate);
+      font-weight: 600;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      padding: 0.5rem 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--slate);
+      background: var(--parchment-dark);
+      border: 1px solid var(--parchment-border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #ebe2d4;
+      border-color: var(--amber-soft);
+    }
+
+    .btn-primary-sm {
+      padding: 0.5rem 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: white;
+      background: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--amber-hover);
+      border-color: var(--amber-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Main workspace layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+      animation: fadeUp 0.7s ease-out 0.3s both;
+    }
+
+    .tree-card {
+      background: white;
+      border: 1px solid var(--parchment-border);
+      border-radius: 18px;
+      padding: 1rem 1rem 0.85rem;
+      box-shadow: 0 8px 30px rgba(44, 44, 44, 0.035);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .tree-card.tree-thriving {
+      border-color: var(--thriving-border);
+      box-shadow: 0 10px 36px rgba(61, 122, 80, 0.09);
+    }
+
+    .tree-hint {
+      font-size: 0.76rem;
+      color: var(--warm-gray);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    #treeSvgMount svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG interactive animations */
+    .svg-node {
+      cursor: pointer;
+    }
+
+    .svg-node .node-box {
+      transition: fill 0.35s ease, stroke 0.35s ease, filter 0.25s ease;
+    }
+
+    .svg-node:hover .node-box {
+      filter: drop-shadow(0 4px 10px rgba(44, 44, 44, 0.1));
+    }
+
+    .svg-leaf-icon {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.35s ease;
+    }
+
+    .svg-branch-path {
+      transition: stroke 0.5s ease;
+    }
+
+    .svg-canopy-glow {
+      transition: opacity 0.6s ease, fill 0.6s ease;
+    }
+
+    /* Detail & Editor Window */
+    .detail-card {
+      background: white;
+      border: 1px solid var(--parchment-border);
+      border-radius: 18px;
+      padding: 1.4rem;
+      box-shadow: 0 8px 30px rgba(44, 44, 44, 0.035);
+      position: sticky;
+      top: 1.25rem;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .type-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: #fbf4e8;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .state-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .state-badge.dying {
+      background: var(--dying-bg);
+      color: var(--dying-accent);
+    }
+
+    .state-badge.thriving {
+      background: var(--thriving-bg);
+      color: var(--thriving-accent);
+    }
+
+    .state-badge.goal {
+      background: var(--parchment-dark);
+      color: var(--slate-light);
+    }
+
+    .detail-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.75rem;
+      line-height: 1.18;
+      font-weight: 400;
+      color: var(--slate);
+      margin-bottom: 0.35rem;
+    }
+
+    .detail-parent {
+      font-size: 0.78rem;
+      color: var(--warm-gray);
+      margin-bottom: 1rem;
+    }
+
+    .detail-copy-box {
+      border-radius: 12px;
+      padding: 1.05rem 1.15rem;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .detail-copy-box.dying {
+      background: var(--dying-bg);
+      border: 1px solid var(--dying-border);
+      color: var(--slate);
+    }
+
+    .detail-copy-box.thriving {
+      background: var(--thriving-bg);
+      border: 1px solid var(--thriving-border);
+      color: var(--slate);
+    }
+
+    .detail-copy-box.goal {
+      background: var(--parchment-dark);
+      border: 1px solid var(--parchment-border);
+      color: var(--slate);
+    }
+
+    .copy-heading {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .detail-copy-box.dying .copy-heading { color: var(--dying-accent); }
+    .detail-copy-box.thriving .copy-heading { color: var(--thriving-accent); }
+    .detail-copy-box.goal .copy-heading { color: var(--amber); }
+
+    .add-highlight {
+      display: inline-block;
+      background: #fff3d6;
+      color: #8c5a10;
+      border: 1px dashed #d9b87a;
+      border-radius: 5px;
+      padding: 0.05rem 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .alt-preview {
+      border-top: 1px solid var(--parchment-border);
+      padding-top: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .alt-toggle {
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--slate-light);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0;
+    }
+
+    .alt-toggle:hover { color: var(--amber); }
+
+    .alt-text {
+      margin-top: 0.55rem;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--slate-light);
+      background: var(--parchment);
+      border: 1px solid var(--parchment-border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .form-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.82rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: white;
+      background: var(--amber);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.15s ease;
+      text-align: center;
+    }
+
+    .form-btn:hover {
+      background: var(--amber-hover);
+      transform: translateY(-1px);
+    }
+
+    .form-btn.is-thriving-btn {
+      background: var(--thriving-accent);
+    }
+
+    .form-btn.is-thriving-btn:hover {
+      background: #2f613f;
+    }
+
+    .form-btn.is-muted-btn {
+      background: var(--dying-bark);
+    }
+
+    .form-btn.is-muted-btn:hover {
+      background: #705b46;
+    }
+
+    /* Inline Editor Styles */
+    .editor-group {
+      margin-bottom: 0.85rem;
+      text-align: left;
+    }
+
+    .editor-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--slate-light);
+      margin-bottom: 0.35rem;
+    }
+
+    .editor-label.dying-lbl { color: var(--dying-accent); }
+    .editor-label.thriving-lbl { color: var(--thriving-accent); }
+
+    .form-field {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--slate);
+      background: var(--parchment-dark);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      resize: vertical;
+    }
+
+    .form-field:focus {
+      border-color: var(--amber-soft);
+      background: white;
+    }
+
+    .branch-leaf-checklist {
+      margin-top: 0.9rem;
+      border-top: 1px solid var(--parchment-border);
+      padding-top: 0.85rem;
+    }
+
+    .checklist-heading {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--warm-gray);
+      margin-bottom: 0.5rem;
+    }
+
+    .mini-leaf-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--parchment);
+      border: 1px solid var(--parchment-border);
+      border-radius: 9px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      color: var(--slate);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: all 0.2s ease;
+    }
+
+    .mini-leaf-btn:hover {
+      border-color: var(--amber-soft);
+      background: white;
+    }
+
+    .mini-leaf-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--dying-border);
+    }
+
+    .mini-leaf-btn.alive .mini-leaf-dot {
+      background: var(--thriving-accent);
+    }
+
+    /* Owner Save/Export Strip */
+    .export-strip {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--parchment-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .export-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .export-note {
+      font-size: 0.74rem;
+      color: var(--warm-gray);
+      line-height: 1.45;
+    }
+
+    .local-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #8a5c1d;
+      background: #fbf3e4;
+      border: 1px solid var(--amber-soft);
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--slate);
+      color: white;
+      font-size: 0.82rem;
+      padding: 0.7rem 1.05rem;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .footer-mark {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .footer-mark a {
+      display: inline-block;
+      opacity: 0.75;
+      transition: opacity 0.3s ease;
+      text-decoration: none;
+      color: var(--slate);
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.35rem;
+    }
+
+    .footer-mark a:hover {
+      opacity: 1;
+    }
+
+    .footer-mark img {
+      width: 44px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.68rem;
+      color: var(--warm-gray);
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .detail-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 1.75rem 1rem 3rem;
+      }
+      .toolbar {
+        padding: 0.75rem 0.85rem;
+      }
+      .detail-card {
+        padding: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="header">
+      <p class="eyebrow">Jordancole.co &middot; Interactive Map</p>
+      <h1 class="headline">The Problem Tree</h1>
+      <p class="subhead">Click any leaf to bring it to life and swap its dying cost for its thriving change. Revive all 3 leaves on a branch to bring that branch alive.</p>
+      <div class="dot-wrapper">
+        <div class="breathing-dot"></div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="status-group">
+        <span class="status-pill is-dying" id="treeStatusPill">
+          <span class="status-dot"></span>
+          <span id="treeStatusLabel">Dying Tree</span>
+        </span>
+        <span class="counter-text" id="progressCounters"><strong>0 / 9</strong> leaves &middot; <strong>0 / 3</strong> branches</span>
+      </div>
+      <div class="controls-group">
+        <button type="button" class="btn-secondary" id="resetTreeBtn">Reset to Dying</button>
+        <button type="button" class="btn-primary-sm" id="reviveAllBtn">Revive Whole Tree</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <section class="tree-card" id="treeCard">
+        <p class="tree-hint">Click a <strong>leaf</strong> to toggle Dying &harr; Thriving &middot; Click a <strong>branch</strong> or <strong>trunk</strong> to inspect or edit</p>
+        <div id="treeSvgMount" aria-label="Interactive Problem Tree"></div>
+      </section>
+
+      <aside class="detail-card" id="detailCard" aria-live="polite">
+        <div id="detailPanelBody"></div>
+        <div class="export-strip">
+          <div class="export-row">
+            <span class="export-note" id="saveStatusNote">Edits save automatically in your browser.</span>
+            <span class="local-badge" id="localEditBadge" style="display:none;">Local Edits Active</span>
+          </div>
+          <div class="export-row">
+            <button type="button" class="btn-secondary" id="downloadHtmlBtn">Download Updated HTML</button>
+            <button type="button" class="btn-secondary" id="revertEditsBtn" style="display:none;">Revert Local Edits</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="footer-mark">
+      <a href="https://jordancole.co" aria-label="Visit jordancole.co">
+        <img src="images/logo.svg" alt="JC" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+        <span style="display:none;">JC</span>
+      </a>
+    </div>
+    <p class="copyright">Jordan Cole 2026. All Rights Reserved.</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Embedded Problem Tree Data (automatically updated when you click Download Updated HTML) -->
+  <script id="problem-tree-data" type="application/json">
+{
+  "trunk": {
+    "id": "trunk",
+    "label": "The Trunk (Client Goal)",
+    "text": "Getting real money coming in the door online doing something I actually enjoy and care about, so I prove it's real and can build the freedom to work from wherever I want."
+  },
+  "branches": [
+    {
+      "id": "b1",
+      "name": "Beliefs & Execution",
+      "dying": "Spending months tinkering and jumping from idea to idea\u2014like putting in 11 months trying different offers, making $500 mostly from friends and family, and staying stuck at a day job or part-time restaurant shift you wanted to leave\u2014because hidden beliefs keep pulling you back into old patterns instead of revenue-generating work.",
+      "thriving": "Getting honest about your real goal, investing strategically in people who have done what you want to do, and sitting down on a Tuesday afternoon actually doing the concrete work that moves you closer to paid clients. [ADD: client revenue result and timeframe]",
+      "leaves": [
+        {
+          "id": "l1-1",
+          "name": "Unaware of the hidden beliefs keeping you stuck in old patterns",
+          "dying": "Telling yourself, \"I need the landers and email sequences all to be perfect before I start promoting it, even though after I don't get traction immediately I will change it all again anyway\"\u2014burning months and money on other coaches' containers perfecting things nobody buys without seeing the hidden belief running the show. [ADD: exact client quote]",
+          "thriving": "Uncovering the hidden belief running the show (personal example: realizing I believed others' judgment of my deep work and thought was dangerous), testing it in real life (planning full intros and group meditations instead of relying only on intuition and getting positive feedback from students and teachers), and bringing that deep work into your business and social media communication. [ADD: client example]"
+        },
+        {
+          "id": "l1-2",
+          "name": "Unable to update old beliefs with new information",
+          "dying": "Learning what works\u2014or paying for another coaching container\u2014and still not executing on it, so new information sits unused while months pass with zero traction and you keep clocking into a job you'd rather leave.",
+          "thriving": "Acting on new information by putting real work behind your actual goal of making money helping others enjoy life more\u2014like creating a workshop and a 1:1 offer and actively pushing them for 3 weeks instead of letting ideas collect dust. [ADD: client example]"
+        },
+        {
+          "id": "l1-3",
+          "name": "Losing sight of the forest for the trees",
+          "dying": "Getting buried in small daily tweaks and side projects on a Tuesday afternoon while losing sight of your bigger goal\u2014staying busy for months while real revenue from strangers stays at $0.",
+          "thriving": "Using daily meditation for thought pattern interruption to keep your macro goal and evolving beliefs top of mind, so on a Tuesday afternoon you immediately see what moves the business forward and drop the busywork. [ADD: client example and result]"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Communication",
+      "dying": "Trying to post and create things that strangers scroll right past\u2014costing you months of wasted effort and leaving you with little to no traction outside friends and family.",
+      "thriving": "Strangers immediately recognize what you help with, see you showing up consistently, and view your work as the clear answer to a problem they want solved. [ADD: client traction metrics, e.g., inbound DMs or leads per week]",
+      "leaves": [
+        {
+          "id": "l2-1",
+          "name": "Lack of awareness of the problem they are solving",
+          "dying": "Sitting down on a Tuesday to create a post with no clear problem to aim at, talking vaguely about your passion, and burning hours making content that gives nobody a reason to pay you. [ADD: exact client quote]",
+          "thriving": "Knowing the exact problem you solve and saying it plainly, so every post hits home with the exact person who needs your help instead of blending in as vague advice. [ADD: client before-and-after example]"
+        },
+        {
+          "id": "l2-2",
+          "name": "Inconsistent message around the offer",
+          "dying": "Jumping from offer to offer and describing what you do differently every week, confusing potential buyers and costing you sales while keeping you tinkering for months with nothing concrete to show for it.",
+          "thriving": "Talking about your offer with one clear, consistent message every week so people immediately understand what you sell, who it's for, and why it matters. [ADD: example of prospects repeating the offer back clearly]"
+        },
+        {
+          "id": "l2-3",
+          "name": "Inconsistent posting",
+          "dying": "Posting in bursts when motivation hits and disappearing for weeks while your day job takes over\u2014resetting your momentum to zero every time and leaving you with nobody warmed up to buy. [ADD: typical client posting gap]",
+          "thriving": "Setting up carousel templates and a video edit workflow ahead of time so you can post every day for your first 6 months alongside your day job, building steady trust and momentum. [ADD: client timeframe to first inquiries]"
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "name": "Conversion",
+      "dying": "Even when someone likes a post, there is no path from viewer to paying client\u2014so months pass with $0 from strangers (or just a few hundred dollars from friends and family) and no proof that the business is real.",
+      "thriving": "Having a clear, repeatable path from content to paid offer that brings real money in the door and proves it's real (personal example: after a month of dialing in my belief and execution process, making my first $100 in a workshop with two people warm to my work and one friend). [ADD: client first-revenue milestone and timeframe]",
+      "leaves": [
+        {
+          "id": "l3-1",
+          "name": "Lack of a relevant lead magnet that changes how a potential customer thinks about a solution to their problem",
+          "dying": "Having no lead magnet\u2014or building random freebies that don't change how prospects think\u2014so viewers scroll on, nobody joins your list, and you waste weeks making things that never lead to a sale.",
+          "thriving": "Having one relevant lead magnet that shifts how prospects think about solving their problem, so the right people raise their hand already seeing why your approach makes sense. [ADD: client opt-in numbers or conversion results]"
+        },
+        {
+          "id": "l3-2",
+          "name": "Lack of an email system that warms potential customers over time",
+          "dying": "Letting subscribers hear nothing\u2014or only random one-off emails\u2014while you're busy at your day job, so warm interest goes cold and you lose clients who would have bought once they trusted you.",
+          "thriving": "Running an email system that stays in front of prospects and warms them over time so they buy when you pitch (personal example: all 3 people who purchased my workshop came from an email sent to my list). [ADD: client email conversion example]"
+        },
+        {
+          "id": "l3-3",
+          "name": "Lack of a clear conversion process",
+          "dying": "Winging it or hesitating when someone finally shows interest in a DM or reply because you have no clear next step (discovery calls, DM closing, offer docs in emails, etc.)\u2014losing the sale right at the finish line and staying stuck without real revenue. [ADD: exact client quote]",
+          "thriving": "Following a clear conversion process\u2014discovery calls, DM closing, or offer docs in emails\u2014so when someone shows interest, you know the exact next step to invite them to pay and start. [ADD: client close rate or first paying client closed]"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'jordancole_problem_tree_data_v1';
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      var originalData = JSON.parse(document.getElementById('problem-tree-data').textContent);
+      var treeData = loadTreeData();
+      var leafAlive = {};
+      var selectedId = 'l1-1';
+      var isEditing = false;
+      var showOppositePreview = false;
+
+      function loadTreeData() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (parsed && parsed.trunk && Array.isArray(parsed.branches)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(originalData));
+      }
+
+      function hasLocalEdits() {
+        try {
+          return localStorage.getItem(STORAGE_KEY) !== null;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function saveTreeData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+        } catch (e) {}
+        updateEditBadges();
+      }
+
+      function initLeafStates() {
+        treeData.branches.forEach(function (b) {
+          b.leaves.forEach(function (l) {
+            if (typeof leafAlive[l.id] !== 'boolean') {
+              leafAlive[l.id] = false;
+            }
+          });
+        });
+      }
+
+      function isBranchAlive(branch) {
+        return branch.leaves.every(function (l) { return !!leafAlive[l.id]; });
+      }
+
+      function getStats() {
+        var aliveLeaves = 0;
+        var totalLeaves = 0;
+        var aliveBranches = 0;
+        treeData.branches.forEach(function (b) {
+          var bAlive = true;
+          b.leaves.forEach(function (l) {
+            totalLeaves++;
+            if (leafAlive[l.id]) aliveLeaves++;
+            else bAlive = false;
+          });
+          if (bAlive) aliveBranches++;
+        });
+        return {
+          aliveLeaves: aliveLeaves,
+          totalLeaves: totalLeaves,
+          aliveBranches: aliveBranches,
+          totalBranches: treeData.branches.length,
+          treeThriving: aliveBranches === treeData.branches.length
+        };
+      }
+
+      function findNode(id) {
+        if (id === 'trunk') {
+          return { type: 'trunk', node: treeData.trunk };
+        }
+        for (var i = 0; i < treeData.branches.length; i++) {
+          var b = treeData.branches[i];
+          if (b.id === id) {
+            return { type: 'branch', node: b, branchIndex: i };
+          }
+          for (var j = 0; j < b.leaves.length; j++) {
+            if (b.leaves[j].id === id) {
+              return { type: 'leaf', node: b.leaves[j], branch: b, branchIndex: i, leafIndex: j };
+            }
+          }
+        }
+        return { type: 'trunk', node: treeData.trunk };
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.remove('visible');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatWithAddTags(str) {
+        var safe = escapeHtml(str);
+        return safe.replace(/\[ADD:[^\]]*\]/g, function (match) {
+          return '<span class="add-highlight">' + match + '</span>';
+        });
+      }
+
+      function wrapLines(text, maxChars, maxLines) {
+        var words = String(text || '').trim().split(/\s+/);
+        var lines = [];
+        var current = '';
+        words.forEach(function (w) {
+          if (!current) {
+            current = w;
+          } else if ((current + ' ' + w).length <= maxChars) {
+            current += ' ' + w;
+          } else {
+            lines.push(current);
+            current = w;
+          }
+        });
+        if (current) lines.push(current);
+        if (lines.length > maxLines) {
+          var trimmed = lines.slice(0, maxLines);
+          var last = trimmed[maxLines - 1];
+          if (last.length > maxChars - 3) last = last.slice(0, maxChars - 3);
+          trimmed[maxLines - 1] = last.replace(/[.,;:\s]+$/, '') + '\u2026';
+          return trimmed;
+        }
+        return lines;
+      }
+
+      function svgEl(tag, attrs) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            el.setAttribute(k, attrs[k]);
+          });
+        }
+        return el;
+      }
+
+      function renderTreeSvg() {
+        var mount = document.getElementById('treeSvgMount');
+        mount.innerHTML = '';
+
+        var stats = getStats();
+        var svg = svgEl('svg', {
+          viewBox: '0 0 900 695',
+          role: 'img',
+          'aria-label': 'Interactive Problem Tree diagram'
+        });
+
+        // Background Canopy Aura
+        var canopyColor = stats.treeThriving ? '#d7ecd9' : (stats.aliveLeaves > 0 ? '#efe7d6' : '#f4ece2');
+        var canopyOpacity = stats.treeThriving ? '0.78' : '0.52';
+        var canopyGroup = svgEl('g', { class: 'svg-canopy-glow', opacity: canopyOpacity });
+        canopyGroup.appendChild(svgEl('ellipse', { cx: '450', cy: '215', rx: '395', ry: '195', fill: canopyColor }));
+        canopyGroup.appendChild(svgEl('ellipse', { cx: '215', cy: '235', rx: '195', ry: '145', fill: canopyColor }));
+        canopyGroup.appendChild(svgEl('ellipse', { cx: '685', cy: '235', rx: '195', ry: '145', fill: canopyColor }));
+        svg.appendChild(canopyGroup);
+
+        // Ground Mound
+        svg.appendChild(svgEl('ellipse', {
+          cx: '450',
+          cy: '590',
+          rx: '280',
+          ry: '26',
+          fill: stats.treeThriving ? '#dfeee0' : '#efe6da'
+        }));
+
+        // Layout coordinates for 3 branches and their 3 leaves
+        var layout = [
+          {
+            bx: 150, by: 405,
+            bPath: 'M 432 475 C 365 445, 250 435, 150 405',
+            leaves: [
+              { lx: 150, ly: 96, twig: 'M 150 383 C 90 315, 72 215, 115 136' },
+              { lx: 150, ly: 200, twig: 'M 150 383 C 122 330, 128 282, 145 242' },
+              { lx: 150, ly: 304, twig: 'M 150 383 C 150 364, 150 355, 150 346' }
+            ]
+          },
+          {
+            bx: 450, by: 378,
+            bPath: 'M 450 475 C 450 440, 450 412, 450 378',
+            leaves: [
+              { lx: 450, ly: 68, twig: 'M 450 356 C 425 275, 425 190, 444 110' },
+              { lx: 450, ly: 172, twig: 'M 450 356 C 450 295, 450 250, 450 214' },
+              { lx: 450, ly: 276, twig: 'M 450 356 C 450 340, 450 330, 450 318' }
+            ]
+          },
+          {
+            bx: 750, by: 405,
+            bPath: 'M 468 475 C 535 445, 650 435, 750 405',
+            leaves: [
+              { lx: 750, ly: 96, twig: 'M 750 383 C 810 315, 828 215, 785 136' },
+              { lx: 750, ly: 200, twig: 'M 750 383 C 778 330, 772 282, 755 242' },
+              { lx: 750, ly: 304, twig: 'M 750 383 C 750 364, 750 355, 750 346' }
+            ]
+          }
+        ];
+
+        // Organic Trunk silhouette
+        var trunkFill = stats.treeThriving ? '#5d4a3a' : '#856e59';
+        svg.appendChild(svgEl('path', {
+          d: 'M 402 586 C 420 538, 424 495, 422 448 L 478 448 C 476 495, 480 538, 498 586 Z',
+          fill: trunkFill
+        }));
+        // Subtle roots
+        svg.appendChild(svgEl('path', {
+          d: 'M 412 582 C 382 590, 355 596, 330 595 M 488 582 C 518 590, 545 596, 570 595',
+          stroke: trunkFill,
+          'stroke-width': '7',
+          'stroke-linecap': 'round',
+          fill: 'none',
+          opacity: '0.75'
+        }));
+
+        // Draw primary branches & leaf twigs
+        treeData.branches.forEach(function (branch, bIdx) {
+          var bLayout = layout[bIdx];
+          var bAlive = isBranchAlive(branch);
+
+          // Main branch bough
+          svg.appendChild(svgEl('path', {
+            d: bLayout.bPath,
+            stroke: bAlive ? '#4f7d58' : '#9c836c',
+            'stroke-width': bAlive ? '11' : '9',
+            'stroke-linecap': 'round',
+            fill: 'none',
+            class: 'svg-branch-path'
+          }));
+
+          // Twigs to leaves
+          branch.leaves.forEach(function (leaf, lIdx) {
+            var lAlive = !!leafAlive[leaf.id];
+            svg.appendChild(svgEl('path', {
+              d: bLayout.leaves[lIdx].twig,
+              stroke: lAlive ? '#5e966b' : '#bda994',
+              'stroke-width': lAlive ? '4.5' : '3',
+              'stroke-linecap': 'round',
+              fill: 'none',
+              class: 'svg-branch-path'
+            }));
+          });
+        });
+
+        // Draw Leaves (clickable cards with organic leaf emblem)
+        treeData.branches.forEach(function (branch, bIdx) {
+          var bLayout = layout[bIdx];
+          branch.leaves.forEach(function (leaf, lIdx) {
+            var pos = bLayout.leaves[lIdx];
+            var alive = !!leafAlive[leaf.id];
+            var isSelected = selectedId === leaf.id;
+            var cardW = 264;
+            var cardH = 84;
+            var x0 = pos.lx - cardW / 2;
+            var y0 = pos.ly - cardH / 2;
+
+            var g = svgEl('g', {
+              class: 'svg-node',
+              tabindex: '0',
+              role: 'button',
+              'aria-pressed': alive ? 'true' : 'false',
+              'aria-label': leaf.name + (alive ? ' (Thriving)' : ' (Dying)')
+            });
+
+            // Card container
+            g.appendChild(svgEl('rect', {
+              x: x0,
+              y: y0,
+              width: cardW,
+              height: cardH,
+              rx: '14',
+              fill: alive ? '#edf6ef' : '#f7f0e8',
+              stroke: isSelected ? '#c48a3a' : (alive ? '#589467' : '#cbb8a3'),
+              'stroke-width': isSelected ? '2.6' : '1.5',
+              class: 'node-box'
+            }));
+
+            // Organic Leaf Icon on the left side (drooping when dying, upright & lush when thriving)
+            var iconGroup = svgEl('g', {
+              transform: 'translate(' + (x0 + 22) + ',' + (pos.ly) + ') rotate(' + (alive ? '-18' : '32') + ')',
+              class: 'svg-leaf-icon'
+            });
+            iconGroup.appendChild(svgEl('path', {
+              d: 'M 0 11 C -9 5, -9 -7, 0 -13 C 9 -7, 9 5, 0 11 Z',
+              fill: alive ? '#3d7a50' : '#a98e75',
+              opacity: alive ? '1' : '0.78'
+            }));
+            iconGroup.appendChild(svgEl('path', {
+              d: 'M 0 11 L 0 -9',
+              stroke: alive ? '#d8f0de' : '#f7f0e8',
+              'stroke-width': '1.3',
+              'stroke-linecap': 'round'
+            }));
+            g.appendChild(iconGroup);
+
+            // Wrapped leaf title text
+            var lines = wrapLines(leaf.name, 31, 4);
+            var lineH = 14.5;
+            var startY = pos.ly - ((lines.length - 1) * lineH) / 2 + 4;
+            var textEl = svgEl('text', {
+              x: x0 + 40,
+              y: startY,
+              fill: alive ? '#1e4229' : '#4a3a2c',
+              'font-family': 'DM Sans, sans-serif',
+              'font-size': lines.length >= 4 ? '10.6' : '11.4',
+              'font-weight': '500'
+            });
+            lines.forEach(function (line, idx) {
+              var tspan = svgEl('tspan', {
+                x: x0 + 40,
+                dy: idx === 0 ? '0' : String(lineH)
+              });
+              tspan.textContent = line;
+              textEl.appendChild(tspan);
+            });
+            g.appendChild(textEl);
+
+            // Tiny status indicator dot top-right
+            g.appendChild(svgEl('circle', {
+              cx: x0 + cardW - 12,
+              cy: y0 + 12,
+              r: '4',
+              fill: alive ? '#3d7a50' : '#c6a98d'
+            }));
+
+            function handleLeafActivate() {
+              leafAlive[leaf.id] = !leafAlive[leaf.id];
+              selectedId = leaf.id;
+              isEditing = false;
+              showOppositePreview = false;
+              renderAll();
+            }
+
+            g.addEventListener('click', handleLeafActivate);
+            g.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                handleLeafActivate();
+              }
+            });
+
+            svg.appendChild(g);
+          });
+        });
+
+        // Draw 3 Branch Nodes
+        treeData.branches.forEach(function (branch, bIdx) {
+          var bLayout = layout[bIdx];
+          var alive = isBranchAlive(branch);
+          var isSelected = selectedId === branch.id;
+          var aliveCount = branch.leaves.filter(function (l) { return !!leafAlive[l.id]; }).length;
+          var pillW = 228;
+          var pillH = 46;
+          var x0 = bLayout.bx - pillW / 2;
+          var y0 = bLayout.by - pillH / 2;
+
+          var g = svgEl('g', {
+            class: 'svg-node',
+            tabindex: '0',
+            role: 'button',
+            'aria-label': 'Branch: ' + branch.name + ' (' + aliveCount + ' of 3 leaves alive)'
+          });
+
+          g.appendChild(svgEl('rect', {
+            x: x0,
+            y: y0,
+            width: pillW,
+            height: pillH,
+            rx: '23',
+            fill: alive ? '#3d7a50' : '#7b634e',
+            stroke: isSelected ? '#c48a3a' : (alive ? '#295737' : '#5e4a38'),
+            'stroke-width': isSelected ? '3' : '1.5',
+            class: 'node-box'
+          }));
+
+          var labelLines = wrapLines(branch.name, 20, 2);
+          var labelEl = svgEl('text', {
+            x: bLayout.bx - 16,
+            y: labelLines.length > 1 ? bLayout.by - 3 : bLayout.by + 5,
+            'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-family': 'Instrument Serif, serif',
+            'font-size': labelLines.length > 1 ? '15.5' : '18.5',
+            'letter-spacing': '0.02em'
+          });
+          labelLines.forEach(function (ln, idx) {
+            var ts = svgEl('tspan', {
+              x: bLayout.bx - 16,
+              dy: idx === 0 ? '0' : '15'
+            });
+            ts.textContent = ln;
+            labelEl.appendChild(ts);
+          });
+          g.appendChild(labelEl);
+
+          // Progress count chip inside branch pill
+          g.appendChild(svgEl('rect', {
+            x: x0 + pillW - 44,
+            y: bLayout.by - 12,
+            width: '34',
+            height: '24',
+            rx: '12',
+            fill: alive ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.16)'
+          }));
+          var countText = svgEl('text', {
+            x: x0 + pillW - 27,
+            y: bLayout.by + 4,
+            'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-family': 'DM Sans, sans-serif',
+            'font-size': '11',
+            'font-weight': '600'
+          });
+          countText.textContent = aliveCount + '/3';
+          g.appendChild(countText);
+
+          function handleBranchSelect() {
+            selectedId = branch.id;
+            isEditing = false;
+            showOppositePreview = false;
+            renderAll();
+          }
+
+          g.addEventListener('click', handleBranchSelect);
+          g.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              handleBranchSelect();
+            }
+          });
+
+          svg.appendChild(g);
+        });
+
+        // Draw Trunk Goal Plaque at bottom
+        var trunkSelected = selectedId === 'trunk';
+        var tg = svgEl('g', {
+          class: 'svg-node',
+          tabindex: '0',
+          role: 'button',
+          'aria-label': 'The Trunk: Client Goal'
+        });
+
+        tg.appendChild(svgEl('rect', {
+          x: '110',
+          y: '558',
+          width: '680',
+          height: '116',
+          rx: '16',
+          fill: stats.treeThriving ? '#f2f9f3' : '#fdfbf7',
+          stroke: trunkSelected ? '#c48a3a' : (stats.treeThriving ? '#589467' : '#d5c7b6'),
+          'stroke-width': trunkSelected ? '2.8' : '1.6',
+          class: 'node-box'
+        }));
+
+        var trunkEyebrow = svgEl('text', {
+          x: '450',
+          y: '581',
+          'text-anchor': 'middle',
+          fill: '#c48a3a',
+          'font-family': 'DM Sans, sans-serif',
+          'font-size': '10.5',
+          'font-weight': '600',
+          'letter-spacing': '0.18em'
+        });
+        trunkEyebrow.textContent = 'THE TRUNK \u2022 THE GOAL';
+        tg.appendChild(trunkEyebrow);
+
+        var trunkLines = wrapLines(treeData.trunk.text, 74, 3);
+        var tLineH = 21;
+        var tStartY = 609 + (trunkLines.length === 2 ? 8 : (trunkLines.length === 1 ? 18 : 0));
+        var trunkTextEl = svgEl('text', {
+          x: '450',
+          y: tStartY,
+          'text-anchor': 'middle',
+          fill: '#2c2c2c',
+          'font-family': 'Instrument Serif, serif',
+          'font-size': '19.5'
+        });
+        trunkLines.forEach(function (ln, idx) {
+          var ts = svgEl('tspan', {
+            x: '450',
+            dy: idx === 0 ? '0' : String(tLineH)
+          });
+          ts.textContent = ln;
+          trunkTextEl.appendChild(ts);
+        });
+        tg.appendChild(trunkTextEl);
+
+        function handleTrunkSelect() {
+          selectedId = 'trunk';
+          isEditing = false;
+          showOppositePreview = false;
+          renderAll();
+        }
+
+        tg.addEventListener('click', handleTrunkSelect);
+        tg.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            handleTrunkSelect();
+          }
+        });
+
+        svg.appendChild(tg);
+        mount.appendChild(svg);
+      }
+
+      function renderToolbar() {
+        var stats = getStats();
+        var pill = document.getElementById('treeStatusPill');
+        var label = document.getElementById('treeStatusLabel');
+        var counters = document.getElementById('progressCounters');
+        var treeCard = document.getElementById('treeCard');
+
+        pill.className = 'status-pill ' + (stats.treeThriving ? 'is-thriving' : (stats.aliveLeaves > 0 ? 'is-growing' : 'is-dying'));
+        label.textContent = stats.treeThriving ? 'Thriving Tree' : (stats.aliveLeaves > 0 ? 'Coming Alive' : 'Dying Tree');
+        counters.innerHTML = '<strong>' + stats.aliveLeaves + ' / ' + stats.totalLeaves + '</strong> leaves &middot; <strong>' + stats.aliveBranches + ' / ' + stats.totalBranches + '</strong> branches';
+
+        if (stats.treeThriving) treeCard.classList.add('tree-thriving');
+        else treeCard.classList.remove('tree-thriving');
+      }
+
+      function renderDetailPanel() {
+        var panel = document.getElementById('detailPanelBody');
+        var found = findNode(selectedId);
+
+        if (isEditing) {
+          renderEditorForm(panel, found);
+          return;
+        }
+
+        if (found.type === 'trunk') {
+          panel.innerHTML =
+            '<div class="detail-top">' +
+              '<div class="detail-meta">' +
+                '<span class="type-badge">The Trunk</span>' +
+                '<span class="state-badge goal">Goal Only</span>' +
+              '</div>' +
+              '<button type="button" class="btn-secondary" id="openEditBtn">Edit</button>' +
+            '</div>' +
+            '<h2 class="detail-title">The Result Clients Want</h2>' +
+            '<p class="detail-parent">Shared across both Dying and Thriving states</p>' +
+            '<div class="detail-copy-box goal">' +
+              '<span class="copy-heading">Trunk Statement</span>' +
+              formatWithAddTags(found.node.text) +
+            '</div>';
+        } else if (found.type === 'branch') {
+          var b = found.node;
+          var bAlive = isBranchAlive(b);
+          var stateClass = bAlive ? 'thriving' : 'dying';
+          var currentCopy = bAlive ? b.thriving : b.dying;
+          var oppositeCopy = bAlive ? b.dying : b.thriving;
+          var checklistHtml = b.leaves.map(function (l) {
+            var a = !!leafAlive[l.id];
+            return '<button type="button" class="mini-leaf-btn ' + (a ? 'alive' : '') + '" data-leaf-id="' + l.id + '">' +
+              '<span class="mini-leaf-dot"></span>' +
+              '<span>' + escapeHtml(l.name) + '</span>' +
+            '</button>';
+          }).join('');
+
+          panel.innerHTML =
+            '<div class="detail-top">' +
+              '<div class="detail-meta">' +
+                '<span class="type-badge">Branch ' + (found.branchIndex + 1) + '</span>' +
+                '<span class="state-badge ' + stateClass + '">' + (bAlive ? 'Thriving' : 'Dying') + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn-secondary" id="openEditBtn">Edit</button>' +
+            '</div>' +
+            '<h2 class="detail-title">' + escapeHtml(b.name) + '</h2>' +
+            '<p class="detail-parent">' + (bAlive ? 'All 3 leaves are alive — this branch is thriving.' : 'Revive all 3 leaves below to bring this branch to life.') + '</p>' +
+            '<div class="detail-copy-box ' + stateClass + '">' +
+              '<span class="copy-heading">' + (bAlive ? 'Thriving Tree (Point B)' : 'Dying Tree (Point A)') + '</span>' +
+              formatWithAddTags(currentCopy) +
+            '</div>' +
+            '<div class="alt-preview">' +
+              '<button type="button" class="alt-toggle" id="altToggleBtn">' +
+                (showOppositePreview ? '&#9662; Hide ' : '&#9656; Peek at ') + (bAlive ? 'Dying Tree (Point A)' : 'Thriving Tree (Point B)') +
+              '</button>' +
+              (showOppositePreview ? '<div class="alt-text">' + formatWithAddTags(oppositeCopy) + '</div>' : '') +
+            '</div>' +
+            '<div class="branch-leaf-checklist">' +
+              '<p class="checklist-heading">Leaves in this branch (click to toggle)</p>' +
+              checklistHtml +
+            '</div>';
+
+          Array.prototype.slice.call(panel.querySelectorAll('.mini-leaf-btn')).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var lid = btn.getAttribute('data-leaf-id');
+              leafAlive[lid] = !leafAlive[lid];
+              renderAll();
+            });
+          });
+        } else {
+          var leaf = found.node;
+          var parentBranch = found.branch;
+          var lAlive = !!leafAlive[leaf.id];
+          var lClass = lAlive ? 'thriving' : 'dying';
+          var lCopy = lAlive ? leaf.thriving : leaf.dying;
+          var lOpposite = lAlive ? leaf.dying : leaf.thriving;
+
+          panel.innerHTML =
+            '<div class="detail-top">' +
+              '<div class="detail-meta">' +
+                '<span class="type-badge">Leaf ' + (found.branchIndex + 1) + '.' + (found.leafIndex + 1) + '</span>' +
+                '<span class="state-badge ' + lClass + '">' + (lAlive ? 'Thriving' : 'Dying') + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn-secondary" id="openEditBtn">Edit</button>' +
+            '</div>' +
+            '<h2 class="detail-title">' + escapeHtml(leaf.name) + '</h2>' +
+            '<p class="detail-parent">Branch: ' + escapeHtml(parentBranch.name) + '</p>' +
+            '<div class="detail-copy-box ' + lClass + '">' +
+              '<span class="copy-heading">' + (lAlive ? 'Thriving Tree (Point B)' : 'Dying Tree (Point A)') + '</span>' +
+              formatWithAddTags(lCopy) +
+            '</div>' +
+            '<div class="detail-actions">' +
+              '<button type="button" class="form-btn ' + (lAlive ? 'is-muted-btn' : 'is-thriving-btn') + '" id="toggleLeafBtn">' +
+                (lAlive ? 'Return Leaf to Dying' : 'Bring Leaf to Life') +
+              '</button>' +
+            '</div>' +
+            '<div class="alt-preview">' +
+              '<button type="button" class="alt-toggle" id="altToggleBtn">' +
+                (showOppositePreview ? '&#9662; Hide ' : '&#9656; Peek at ') + (lAlive ? 'Dying Tree (Point A)' : 'Thriving Tree (Point B)') +
+              '</button>' +
+              (showOppositePreview ? '<div class="alt-text">' + formatWithAddTags(lOpposite) + '</div>' : '') +
+            '</div>';
+
+          var toggleBtn = document.getElementById('toggleLeafBtn');
+          if (toggleBtn) {
+            toggleBtn.addEventListener('click', function () {
+              leafAlive[leaf.id] = !leafAlive[leaf.id];
+              renderAll();
+            });
+          }
+        }
+
+        var editBtn = document.getElementById('openEditBtn');
+        if (editBtn) {
+          editBtn.addEventListener('click', function () {
+            isEditing = true;
+            renderDetailPanel();
+          });
+        }
+
+        var altBtn = document.getElementById('altToggleBtn');
+        if (altBtn) {
+          altBtn.addEventListener('click', function () {
+            showOppositePreview = !showOppositePreview;
+            renderDetailPanel();
+          });
+        }
+      }
+
+      function renderEditorForm(panel, found) {
+        if (found.type === 'trunk') {
+          panel.innerHTML =
+            '<div class="detail-top">' +
+              '<div class="detail-meta"><span class="type-badge">Editing Trunk</span></div>' +
+              '<button type="button" class="btn-secondary" id="cancelEditBtn">Cancel</button>' +
+            '</div>' +
+            '<div class="editor-group">' +
+              '<label class="editor-label" for="editTrunkText">Trunk Goal Statement</label>' +
+              '<textarea id="editTrunkText" class="form-field" rows="4">' + escapeHtml(found.node.text) + '</textarea>' +
+            '</div>' +
+            '<div class="detail-actions">' +
+              '<button type="button" class="form-btn" id="saveEditBtn">Save Changes</button>' +
+            '</div>';
+        } else {
+          var isBranch = found.type === 'branch';
+          panel.innerHTML =
+            '<div class="detail-top">' +
+              '<div class="detail-meta"><span class="type-badge">Editing ' + (isBranch ? 'Branch' : 'Leaf') + '</span></div>' +
+              '<button type="button" class="btn-secondary" id="cancelEditBtn">Cancel</button>' +
+            '</div>' +
+            '<div class="editor-group">' +
+              '<label class="editor-label" for="editNodeName">' + (isBranch ? 'Branch Name' : 'Leaf Name') + '</label>' +
+              '<input type="text" id="editNodeName" class="form-field" value="' + escapeHtml(found.node.name) + '" />' +
+            '</div>' +
+            '<div class="editor-group">' +
+              '<label class="editor-label dying-lbl" for="editNodeDying">Dying Tree (Point A)</label>' +
+              '<textarea id="editNodeDying" class="form-field" rows="5">' + escapeHtml(found.node.dying) + '</textarea>' +
+            '</div>' +
+            '<div class="editor-group">' +
+              '<label class="editor-label thriving-lbl" for="editNodeThriving">Thriving Tree (Point B)</label>' +
+              '<textarea id="editNodeThriving" class="form-field" rows="5">' + escapeHtml(found.node.thriving) + '</textarea>' +
+            '</div>' +
+            '<div class="detail-actions">' +
+              '<button type="button" class="form-btn" id="saveEditBtn">Save Changes</button>' +
+            '</div>';
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', function () {
+          isEditing = false;
+          renderDetailPanel();
+        });
+
+        document.getElementById('saveEditBtn').addEventListener('click', function () {
+          if (found.type === 'trunk') {
+            var newTrunk = document.getElementById('editTrunkText').value.trim();
+            if (newTrunk) found.node.text = newTrunk;
+          } else {
+            var newName = document.getElementById('editNodeName').value.trim();
+            var newDying = document.getElementById('editNodeDying').value.trim();
+            var newThriving = document.getElementById('editNodeThriving').value.trim();
+            if (newName) found.node.name = newName;
+            found.node.dying = newDying;
+            found.node.thriving = newThriving;
+          }
+          saveTreeData();
+          isEditing = false;
+          renderAll();
+          showToast('Saved! Click "Download Updated HTML" to publish permanently.');
+        });
+      }
+
+      function updateEditBadges() {
+        var edited = hasLocalEdits();
+        document.getElementById('localEditBadge').style.display = edited ? 'inline-block' : 'none';
+        document.getElementById('revertEditsBtn').style.display = edited ? 'inline-block' : 'none';
+      }
+
+      function downloadUpdatedHtml() {
+        var clone = document.documentElement.cloneNode(true);
+        var dataEl = clone.querySelector('#problem-tree-data');
+        if (dataEl) {
+          dataEl.textContent = '\n' + JSON.stringify(treeData, null, 2).replace(/<\/script/gi, '<\\/script') + '\n  ';
+        }
+        var svgMount = clone.querySelector('#treeSvgMount');
+        if (svgMount) svgMount.innerHTML = '';
+        var detailBody = clone.querySelector('#detailPanelBody');
+        if (detailBody) detailBody.innerHTML = '';
+        var toastEl = clone.querySelector('#toast');
+        if (toastEl) {
+          toastEl.textContent = '';
+          toastEl.classList.remove('visible');
+        }
+        var localBadge = clone.querySelector('#localEditBadge');
+        if (localBadge) localBadge.style.display = 'none';
+        var revertBtn = clone.querySelector('#revertEditsBtn');
+        if (revertBtn) revertBtn.style.display = 'none';
+
+        var htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
+        var blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'problem-tree.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded updated problem-tree.html');
+      }
+
+      function renderAll() {
+        renderToolbar();
+        renderTreeSvg();
+        renderDetailPanel();
+        updateEditBadges();
+      }
+
+      // Wire top controls
+      document.getElementById('resetTreeBtn').addEventListener('click', function () {
+        Object.keys(leafAlive).forEach(function (k) { leafAlive[k] = false; });
+        renderAll();
+      });
+
+      document.getElementById('reviveAllBtn').addEventListener('click', function () {
+        Object.keys(leafAlive).forEach(function (k) { leafAlive[k] = true; });
+        renderAll();
+      });
+
+      document.getElementById('downloadHtmlBtn').addEventListener('click', downloadUpdatedHtml);
+
+      document.getElementById('revertEditsBtn').addEventListener('click', function () {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        treeData = JSON.parse(JSON.stringify(originalData));
+        isEditing = false;
+        renderAll();
+        showToast('Reverted to the file\'s saved version.');
+      });
+
+      initLeafStates();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
